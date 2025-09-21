@@ -40,3 +40,127 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Custom Chatbot Styles */
+.chat-message-user {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease-in-out;
+}
+
+.chat-message-user:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.chat-message-bot {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease-in-out;
+}
+
+.chat-message-bot:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.chat-timestamp {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.chat-input-area {
+  background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+}
+
+.dark .chat-input-area {
+  background: linear-gradient(to bottom, #1f2937, #111827);
+}
+
+/* Enhanced Chatbot Message Styles */
+.prose {
+  color: inherit;
+}
+
+.prose p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.prose a {
+  color: #3b82f6;
+  text-decoration: underline;
+}
+
+.dark .prose a {
+  color: #60a5fa;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.prose li {
+  margin: 0.25rem 0;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose em {
+  font-style: italic;
+}
+
+/* Line-by-line animation for bot responses */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out forwards;
+  opacity: 0;
+}
+
+/* Reduce overall size of components */
+.text-xs {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.prose-xs {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.prose-xs p {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-xs p:last-child {
+  margin-bottom: 0;
+}

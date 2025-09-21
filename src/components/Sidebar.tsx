@@ -1,4 +1,4 @@
-import { BarChart2, Clock, Info, Newspaper, Cloud, Map, ShoppingCart, MapPin, Home, MessageCircle } from "lucide-react";
+import { Info, Newspaper, Cloud, Map, ShoppingCart, Home } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
@@ -25,15 +25,11 @@ const Sidebar = () => {
       <nav className="flex-grow">
         <ul className="pt-6">
           <SidebarItem icon={<Home size={18} />} text="Home" to="/" />
-          <SidebarItem icon={<MapPin size={18} />} text="Maps" to="/maps" />
+          <SidebarItem icon={<Map size={18} />} text="Maps" to="/maps" />
           <SidebarItem icon={<Cloud size={18} />} text="Weather" to="/weather" />
-          <SidebarItem icon={<BarChart2 size={18} />} text="Visualizations" to="/visualizations" />
-          <SidebarItem icon={<Clock size={18} />} text="Predictions" to="/predictions" />
-          <SidebarItem icon={<Map size={18} />} text="Model" to="/model" />
           <SidebarItem icon={<Info size={18} />} text="Information" to="/information" />
           <SidebarItem icon={<Newspaper size={18} />} text="News" to="/news" />
           <SidebarItem icon={<ShoppingCart size={18} />} text="Products" to="/products" />
-          <SidebarItem icon={<MessageCircle size={18} />} text="Chatbot" to="/chatbot" />
         </ul>
       </nav>
       <div className="p-4 text-gray-500 dark:text-gray-400 text-xs border-t border-gray-100 dark:border-gray-700">

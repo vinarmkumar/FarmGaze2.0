@@ -168,79 +168,133 @@ const Chatbot = () => {
         </CardHeader>
         <CardContent className="p-0 flex flex-col" style={{height: 'calc(600px - 80px)'}}>
           <ScrollArea ref={scrollAreaRef} className="flex-1 p-4" style={{height: 'calc(100% - 120px)'}}>
-            <div className="space-y-4">
+            <div className="space-y-6">
               {messages.map((message) => (
                 <div
                   key={message.id}
-                  className={`flex items-start gap-3 ${
+                  className={`flex ${
                     message.sender === 'user' ? 'justify-end' : 'justify-start'
                   }`}
                 >
                   {message.sender === 'bot' && (
-                    <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white/50">
-                      <Bot className="h-5 w-5 text-white drop-shadow-sm" />
-                      <div className="absolute inset-0 bg-white/20 rounded-full animate-pulse"></div>
+                    <div className="flex gap-3 max-w-[80%]">
+                      {/* Bot Avatar */}
+                      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
+                        <Bot className="h-4 w-4 text-white" />
+                      </div>
+                      
+                      {/* Bot Message */}
+                      <div className="flex flex-col">
+                        <div className="bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-2xl rounded-tl-none shadow-lg border border-gray-200 dark:border-gray-600 px-3 py-2">
+                          {message.image && (
+                            <div className="mb-2">
+                              <img 
+                                src={message.image} 
+                                alt="Uploaded content" 
+                                className="max-w-full h-auto rounded-lg max-h-40 object-cover"
+                              />
+                            </div>
+                          )}
+                          <div className="prose prose-xs dark:prose-invert max-w-none">
+                            {message.sender === 'bot' ? (
+                              <div className="whitespace-pre-wrap leading-relaxed text-xs">
+                                {message.text.split('\n').map((line, index) => (
+                                  <p 
+                                    key={index} 
+                                    className="mb-2 last:mb-0"
+                                    style={{ 
+                                      animation: `fadeIn 0.3s ease-out forwards`,
+                                      animationDelay: `${index * 0.1}s`
+                                    }}
+                                  >
+                                    {line.replace(/\*\*/g, '').replace(/\*/g, '')}
+                                  </p>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-xs">{message.text.replace(/\*\*/g, '').replace(/\*/g, '')}</p>
+                            )}
+                          </div>
+                        </div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-2">
+                          {message.timestamp.toLocaleTimeString([], { 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                          })}
+                        </span>
+                      </div>
                     </div>
                   )}
-                  <div
-                    className={`max-w-[70%] p-4 rounded-2xl transform transition-all duration-300 hover:scale-[1.02] ${
-                      message.sender === 'user'
-                        ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-[0_8px_30px_rgba(59,130,246,0.4)] border border-blue-400/50'
-                        : 'bg-gradient-to-br from-gray-50 to-white text-gray-800 shadow-[0_8px_30px_rgba(0,0,0,0.1)] border border-gray-200/50 dark:from-gray-700 dark:to-gray-600 dark:text-white dark:border-gray-500/50'
-                    }`}
-                  >
-                    {message.image && (
-                      <div className="mb-2">
-                        <img 
-                          src={message.image} 
-                          alt="Uploaded content" 
-                          className="max-w-full h-auto rounded-lg max-h-48 object-cover"
-                        />
-                      </div>
-                    )}
-                    <p className="text-sm">{message.text}</p>
-                    <span className="text-xs opacity-70 mt-1 block">
-                      {message.timestamp.toLocaleTimeString([], { 
-                        hour: '2-digit', 
-                        minute: '2-digit' 
-                      })}
-                    </span>
-                  </div>
+                  
                   {message.sender === 'user' && (
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-lg transform hover:scale-110 transition-all duration-300 border-2 border-white/50">
-                      <User className="h-5 w-5 text-white drop-shadow-sm" />
-                      <div className="absolute inset-0 bg-white/20 rounded-full animate-pulse"></div>
+                    <div className="flex gap-3 max-w-[80%]">
+                      {/* User Message */}
+                      <div className="flex flex-col items-end">
+                        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-2xl rounded-tr-none shadow-lg px-3 py-2">
+                          {message.image && (
+                            <div className="mb-2">
+                              <img 
+                                src={message.image} 
+                                alt="Uploaded content" 
+                                className="max-w-full h-auto rounded-lg max-h-40 object-cover border border-white/20"
+                              />
+                            </div>
+                          )}
+                          <div className="prose prose-xs prose-invert max-w-none">
+                            <p className="text-xs">{message.text.replace(/\*\*/g, '').replace(/\*/g, '')}</p>
+                          </div>
+                        </div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 mr-2">
+                          {message.timestamp.toLocaleTimeString([], { 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                          })}
+                        </span>
+                      </div>
+                      
+                      {/* User Avatar */}
+                      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shadow-lg">
+                        <User className="h-4 w-4 text-white" />
+                      </div>
                     </div>
                   )}
                 </div>
               ))}
               {isTyping && (
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg border-2 border-white/50">
-                    <Bot className="h-5 w-5 text-white" />
-                  </div>
-                  <div className="bg-gradient-to-br from-gray-50 to-white p-4 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.1)] border border-gray-200/50">
-                    <div className="flex space-x-2">
-                      <div className="w-3 h-3 bg-gradient-to-r from-green-400 to-blue-400 rounded-full animate-bounce shadow-sm"></div>
-                      <div className="w-3 h-3 bg-gradient-to-r from-blue-400 to-green-400 rounded-full animate-bounce shadow-sm" style={{ animationDelay: '0.2s' }}></div>
-                      <div className="w-3 h-3 bg-gradient-to-r from-green-400 to-blue-400 rounded-full animate-bounce shadow-sm" style={{ animationDelay: '0.4s' }}></div>
+                <div className="flex justify-start">
+                  <div className="flex gap-3 max-w-[80%]">
+                    {/* Bot Avatar */}
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
+                      <Bot className="h-4 w-4 text-white" />
+                    </div>
+                    
+                    {/* Typing Indicator */}
+                    <div className="bg-white dark:bg-gray-700 rounded-2xl rounded-tl-none shadow-lg border border-gray-200 dark:border-gray-600 px-3 py-2">
+                      <div className="flex items-center space-x-2">
+                        <div className="flex space-x-1">
+                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce"></div>
+                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                        </div>
+                        <span className="text-xs text-gray-600 dark:text-gray-300 ml-2">AI is thinking...</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
             </div>
           </ScrollArea>
-          <div className="border-t-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 p-4 relative flex-shrink-0" style={{minHeight: '120px', maxHeight: '200px'}}>
+          <div className="border-t-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 p-3 relative flex-shrink-0" style={{minHeight: '100px', maxHeight: '160px'}}>
             {/* Input Area Background Effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 via-blue-500/5 to-green-500/5 animate-pulse"></div>
             {/* Image Preview */}
             {imagePreview && (
-              <div className="mb-2 relative z-10">
+              <div className="mb-1.5 relative z-10">
                 <div className="relative inline-block">
                   <img 
                     src={imagePreview} 
                     alt="Preview" 
-                    className="w-16 h-16 object-cover rounded-lg border-2 border-green-400 shadow-lg transform hover:scale-105 transition-all duration-300"
+                    className="w-14 h-14 object-cover rounded-lg border-2 border-green-400 shadow-lg transform hover:scale-105 transition-all duration-300"
                   />
                   <button
                     onClick={removeSelectedImage}
@@ -254,7 +308,7 @@ const Chatbot = () => {
             )}
             
             {/* Input Area */}
-            <div className="flex gap-2 relative z-10 items-end">
+            <div className="flex gap-1.5 relative z-10 items-end">
               <input
                 type="file"
                 ref={fileInputRef}
@@ -267,10 +321,10 @@ const Chatbot = () => {
                 onClick={triggerImageUpload}
                 variant="outline"
                 size="icon"
-                className="shrink-0 w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 border-none text-white shadow-lg transform hover:scale-105 transition-all duration-300"
+                className="shrink-0 w-8 h-8 bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 border-none text-white shadow-lg transform hover:scale-105 transition-all duration-300"
                 title="Upload Image 📷"
               >
-                <ImagePlus className="h-5 w-5" />
+                <ImagePlus className="h-4 w-4" />
               </Button>
               {/* Text Input */}
               <div className="flex-1">
@@ -279,17 +333,17 @@ const Chatbot = () => {
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Ask me anything about farming... 🌱"
-                  className="w-full h-10 text-sm rounded-xl border-2 border-gray-300 focus:border-green-500 shadow-md bg-white dark:bg-gray-700 dark:border-gray-500 dark:focus:border-green-400 transition-all duration-300"
+                  className="w-full h-8 text-xs rounded-lg border-2 border-gray-300 focus:border-green-500 shadow-md bg-white dark:bg-gray-700 dark:border-gray-500 dark:focus:border-green-400 transition-all duration-300"
                 />
               </div>
               {/* Send Button */}
               <Button 
                 onClick={handleSendMessage} 
                 disabled={!inputValue.trim() && !selectedImage}
-                className="shrink-0 w-10 h-10 bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 border-none text-white shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                className="shrink-0 w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 border-none text-white shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                 title="Send Message 📤"
               >
-                <Send className="h-5 w-5" />
+                <Send className="h-4 w-4" />
               </Button>
             </div>
           </div>

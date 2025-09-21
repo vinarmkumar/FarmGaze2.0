@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import AppRoutes from "@/AppRoutes";
+import FloatingChatbot from "@/components/FloatingChatbot";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,7 @@ const App = () => (
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
         <BrowserRouter>
           <AppRoutes />
+          <FloatingChatbot />
         </BrowserRouter>
       </ThemeProvider>
     </TooltipProvider>

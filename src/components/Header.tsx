@@ -70,6 +70,11 @@ const Header = () => {
     setIsOpen(false);
   }, []);
 
+  // Filter navigation items for mobile view (exclude Home, Visualizations, Predictions, Model)
+  const mobileNavigationItems = useMemo(() => 
+    navigationItems.filter(item => !['/', '/visualizations', '/predictions', '/model'].includes(item.to))
+  , [navigationItems]);
+
   return (
     <header className="bg-farm-green dark:bg-gray-900 text-white border-b border-green-600 dark:border-gray-700 transition-colors duration-150 will-change-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -121,7 +126,7 @@ const Header = () => {
                   <div className="flex-1 px-4 py-3">
                     <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Tools</h3>
                     <div className="space-y-1">
-                      {navigationItems.map((item) => (
+                      {mobileNavigationItems.map((item) => (
                         <MobileNavButton key={item.to} item={item} onClick={handleClose} showIcon={true} />
                       ))}
                     </div>
