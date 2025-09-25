@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
@@ -14,7 +15,9 @@ import {
   Droplets,
   Thermometer,
   Sunrise,
-  Sunset
+  Sunset,
+  MapPin,
+  Locate
 } from "lucide-react";
 
 // Indian states data with their capital cities and coordinates
@@ -64,6 +67,7 @@ interface WeatherData {
   sunset: string;
   icon: string;
   weatherCode: number;
+  locationName: string;
 }
 
 const Weather = () => {
@@ -71,6 +75,10 @@ const Weather = () => {
   const [weatherData, setWeatherData] = useState<WeatherData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [city, setCity] = useState<string>("");
+  const [useCurrentLocation, setUseCurrentLocation] = useState<boolean>(false);
+
+  const API_KEY = "ff40a053f46cbaa94ed0709dae63b6a2";
 
   const getPastDates = (days: number) => {
     const dates = [];
@@ -113,33 +121,191 @@ const Weather = () => {
   };
 
   const getWeatherIcon = (code: number) => {
-    const weatherIcons: { [key: number]: JSX.Element } = {
-      0: <Sun className="w-16 h-16 text-yellow-500 animate-pulse" />,
-      1: <Sun className="w-16 h-16 text-yellow-400" />,
-      2: <Cloud className="w-16 h-16 text-gray-400" />,
-      3: <Cloud className="w-16 h-16 text-gray-500" />,
-      45: <CloudFog className="w-16 h-16 text-gray-300" />,
-      48: <CloudFog className="w-16 h-16 text-gray-300" />,
-      51: <CloudRain className="w-16 h-16 text-blue-300" />,
-      53: <CloudRain className="w-16 h-16 text-blue-400" />,
-      55: <CloudRain className="w-16 h-16 text-blue-500" />,
-      61: <CloudRain className="w-16 h-16 text-blue-400" />,
-      63: <CloudRain className="w-16 h-16 text-blue-500" />,
-      65: <CloudRain className="w-16 h-16 text-blue-600" />,
-      71: <CloudSnow className="w-16 h-16 text-blue-200" />,
-      73: <CloudSnow className="w-16 h-16 text-blue-300" />,
-      75: <CloudSnow className="w-16 h-16 text-blue-400" />,
-      77: <CloudSnow className="w-16 h-16 text-blue-200" />,
-      80: <CloudRain className="w-16 h-16 text-blue-400" />,
-      81: <CloudRain className="w-16 h-16 text-blue-500" />,
-      82: <CloudRain className="w-16 h-16 text-blue-600" />,
-      85: <CloudSnow className="w-16 h-16 text-blue-300" />,
-      86: <CloudSnow className="w-16 h-16 text-blue-400" />,
-      95: <CloudLightning className="w-16 h-16 text-yellow-500 animate-pulse" />,
-      96: <CloudLightning className="w-16 h-16 text-yellow-500 animate-pulse" />,
-      99: <CloudLightning className="w-16 h-16 text-yellow-500 animate-pulse" />
-    };
-    return weatherIcons[code] || <Sun className="w-16 h-16 text-yellow-500" />;
+    if (code >= 200 && code < 300) return <CloudLightning className="w-16 h-16 text-yellow-500 animate-pulse" />;
+    if (code >= 300 && code < 400) return <CloudRain className="w-16 h-16 text-blue-300" />;
+    if (code >= 500 && code < 600) return <CloudRain className="w-16 h-16 text-blue-400" />;
+    if (code >= 600 && code < 700) return <CloudSnow className="w-16 h-16 text-blue-200" />;
+    if (code >= 700 && code < 800) return <CloudFog className="w-16 h-16 text-gray-300" />;
+    if (code === 800) return <Sun className="w-16 h-16 text-yellow-500 animate-pulse" />;
+    if (code > 800) return <Cloud className="w-16 h-16 text-gray-400" />;
+    return <Sun className="w-16 h-16 text-yellow-500" />;
+  };
+
+  const formatTime = (timestamp: number) => {
+    const date = new Date(timestamp * 1000);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const fetchWeatherByCity = async (cityName: string) => {
+    setLoading(true);
+    setError("");
+    try {
+      // Get current weather
+      const currentResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=${API_KEY}&units=metric`
+      );
+      
+      if (!currentResponse.ok) {
+        throw new Error("City not found. Please try another location.");
+      }
+      
+      const currentData = await currentResponse.json();
+      
+      // Get forecast data
+      const forecastResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?q=${cityName}&appid=${API_KEY}&units=metric`
+      );
+      
+      const forecastData = await forecastResponse.json();
+      
+      // Process forecast data to get daily forecasts
+      const dailyForecasts: WeatherData[] = [];
+      const dailyData: { [key: string]: any[] } = {};
+      
+      // Group forecast data by date
+      forecastData.list.forEach((item: any) => {
+        const date = new Date(item.dt * 1000).toISOString().split('T')[0];
+        if (!dailyData[date]) {
+          dailyData[date] = [];
+        }
+        dailyData[date].push(item);
+      });
+      
+      // Create daily forecast from grouped data
+      Object.keys(dailyData).slice(0, 7).forEach(date => {
+        const dayData = dailyData[date];
+        const temps = dayData.map(item => item.main.temp);
+        const maxTemp = Math.max(...temps);
+        const minTemp = Math.min(...temps);
+        const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
+        
+        // Get the middle of the day for weather description
+        const midDayData = dayData[Math.floor(dayData.length / 2)];
+        
+        dailyForecasts.push({
+          date,
+          temperature: Math.round(avgTemp),
+          maxTemp: Math.round(maxTemp),
+          minTemp: Math.round(minTemp),
+          description: midDayData.weather[0].description,
+          humidity: midDayData.main.humidity,
+          windSpeed: midDayData.wind.speed,
+          precipitation: midDayData.pop || 0,
+          pressure: midDayData.main.pressure,
+          visibility: midDayData.visibility / 1000, // Convert to km
+          sunrise: formatTime(currentData.sys.sunrise),
+          sunset: formatTime(currentData.sys.sunset),
+          icon: `https://api.openweathermap.org/img/w/${midDayData.weather[0].icon}.png`,
+          weatherCode: midDayData.weather[0].id,
+          locationName: currentData.name
+        });
+      });
+      
+      setWeatherData(dailyForecasts);
+    } catch (error) {
+      console.error("Error fetching weather data:", error);
+      setError(error instanceof Error ? error.message : "Failed to fetch weather data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchWeatherByLocation = async (lat: number, lon: number) => {
+    setLoading(true);
+    setError("");
+    try {
+      // Get current weather
+      const currentResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+      );
+      
+      if (!currentResponse.ok) {
+        throw new Error("Failed to fetch weather data for your location");
+      }
+      
+      const currentData = await currentResponse.json();
+      
+      // Get forecast data
+      const forecastResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+      );
+      
+      const forecastData = await forecastResponse.json();
+      
+      // Process forecast data to get daily forecasts
+      const dailyForecasts: WeatherData[] = [];
+      const dailyData: { [key: string]: any[] } = {};
+      
+      // Group forecast data by date
+      forecastData.list.forEach((item: any) => {
+        const date = new Date(item.dt * 1000).toISOString().split('T')[0];
+        if (!dailyData[date]) {
+          dailyData[date] = [];
+        }
+        dailyData[date].push(item);
+      });
+      
+      // Create daily forecast from grouped data
+      Object.keys(dailyData).slice(0, 7).forEach(date => {
+        const dayData = dailyData[date];
+        const temps = dayData.map(item => item.main.temp);
+        const maxTemp = Math.max(...temps);
+        const minTemp = Math.min(...temps);
+        const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
+        
+        // Get the middle of the day for weather description
+        const midDayData = dayData[Math.floor(dayData.length / 2)];
+        
+        dailyForecasts.push({
+          date,
+          temperature: Math.round(avgTemp),
+          maxTemp: Math.round(maxTemp),
+          minTemp: Math.round(minTemp),
+          description: midDayData.weather[0].description,
+          humidity: midDayData.main.humidity,
+          windSpeed: midDayData.wind.speed,
+          precipitation: midDayData.pop || 0,
+          pressure: midDayData.main.pressure,
+          visibility: midDayData.visibility / 1000, // Convert to km
+          sunrise: formatTime(currentData.sys.sunrise),
+          sunset: formatTime(currentData.sys.sunset),
+          icon: `https://api.openweathermap.org/img/w/${midDayData.weather[0].icon}.png`,
+          weatherCode: midDayData.weather[0].id,
+          locationName: currentData.name
+        });
+      });
+      
+      setWeatherData(dailyForecasts);
+    } catch (error) {
+      console.error("Error fetching weather data:", error);
+      setError(error instanceof Error ? error.message : "Failed to fetch weather data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getCurrentLocationWeather = () => {
+    if (!navigator.geolocation) {
+      setError("Geolocation is not supported by your browser");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        fetchWeatherByLocation(latitude, longitude);
+      },
+      (err) => {
+        setError("Unable to retrieve your location. Please try searching by city name.");
+      }
+    );
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (city.trim()) {
+      fetchWeatherByCity(city.trim());
+    }
   };
 
   const fetchWeatherData = async (state: string) => {
@@ -175,7 +341,8 @@ const Weather = () => {
         sunrise: "N/A", // Not available in daily forecast
         sunset: "N/A", // Not available in daily forecast
         icon: `https://api.open-meteo.com/v1/icon/${data.daily.weathercode[index]}.png`,
-        weatherCode: data.daily.weathercode[index]
+        weatherCode: data.daily.weathercode[index],
+        locationName: stateData.capital
       }));
       
       setWeatherData(transformedData);
@@ -201,25 +368,56 @@ const Weather = () => {
         <div className="flex-1 container mx-auto px-4 py-8 lg:py-12">
           <h1 className="text-3xl font-bold mb-6 text-gray-900 dark:text-white">Weather Forecast</h1>
           
-          {/* State Selection */}
-          <div className="mb-8">
-            <label htmlFor="state" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Select State
-            </label>
-            <select
-              id="state"
-              value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
-              className="w-full md:w-64 p-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 ease-in-out bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            >
-              <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-gray-700">Select a state</option>
-              {INDIAN_STATES.map((state) => (
-                <option key={state.name} value={state.name} className="text-gray-900 dark:text-white bg-white dark:bg-gray-700">
-                  {state.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Search Section */}
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Search Weather</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <form onSubmit={handleSearch} className="flex-1 flex gap-2">
+                  <Input
+                    type="text"
+                    placeholder="Enter city name"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button type="submit">
+                    <MapPin className="w-4 h-4 mr-2" />
+                    Search
+                  </Button>
+                </form>
+                <Button onClick={getCurrentLocationWeather} variant="outline">
+                  <Locate className="w-4 h-4 mr-2" />
+                  Current Location
+                </Button>
+              </div>
+              
+              {/* State Selection */}
+              <div className="mt-6">
+                <label htmlFor="state" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Or Select Indian State
+                </label>
+                <select
+                  id="state"
+                  value={selectedState}
+                  onChange={(e) => {
+                    setSelectedState(e.target.value);
+                    setCity("");
+                  }}
+                  className="w-full md:w-64 p-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 ease-in-out bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                >
+                  <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-gray-700">Select a state</option>
+                  {INDIAN_STATES.map((state) => (
+                    <option key={state.name} value={state.name} className="text-gray-900 dark:text-white bg-white dark:bg-gray-700">
+                      {state.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Loading State */}
           {loading && (
@@ -235,8 +433,17 @@ const Weather = () => {
             </div>
           )}
 
+          {/* Location Info */}
+          {weatherData.length > 0 && !loading && (
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Weather in {weatherData[0].locationName}
+              </h2>
+            </div>
+          )}
+
           {/* Weather Cards */}
-          {weatherData && (
+          {weatherData.length > 0 && !loading && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {weatherData.map((day, index) => (
                 <div
@@ -246,7 +453,9 @@ const Weather = () => {
                 >
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{day.date}</h2>
+                      <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                        {index === 0 ? "Today" : new Date(day.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                      </h2>
                       {getWeatherIcon(day.weatherCode)}
                     </div>
                     <div className="space-y-4">
@@ -293,6 +502,17 @@ const Weather = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+          
+          {/* Initial State */}
+          {!weatherData.length && !loading && !error && (
+            <div className="text-center py-12">
+              <Cloud className="w-16 h-16 mx-auto text-gray-400" />
+              <h3 className="mt-4 text-xl font-medium text-gray-900 dark:text-white">Search for Weather</h3>
+              <p className="mt-2 text-gray-500 dark:text-gray-400">
+                Enter a city name, use your current location, or select an Indian state to get weather information.
+              </p>
             </div>
           )}
         </div>

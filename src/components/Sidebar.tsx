@@ -1,6 +1,7 @@
 import { Info, Newspaper, Cloud, Map, ShoppingCart, Home } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import SidebarWeather from "@/components/SidebarWeather";
 
 const SidebarItem = ({ icon, text, to }: { icon: React.ReactNode; text: string; to: string }) => {
   return (
@@ -32,6 +33,9 @@ const Sidebar = () => {
           <SidebarItem icon={<ShoppingCart size={18} />} text="Products" to="/products" />
         </ul>
       </nav>
+      <div className="mt-auto">
+        <SidebarWeather />
+      </div>
       <div className="p-4 text-gray-500 dark:text-gray-400 text-xs border-t border-gray-100 dark:border-gray-700">
         © FarmGaze 2025
       </div>
